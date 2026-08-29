@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-red: #D62828;
+  --color-brand-red-cta: #E53935;
+  --color-brand-red-hover: #B91C1C;
+  
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-card: var(--bg-card);
+  --color-bg-elevated: var(--bg-elevated);
+  
+  --color-border-main: var(--border-main);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+}
+
+:root {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  
+  --border-main: #E2E8F0;
+  
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+}
+
+.dark {
+  --bg-primary: #000000;
+  --bg-secondary: #0D1114;
+  --bg-card: #11161A;
+  --bg-elevated: #151B20;
+  
+  --border-main: #242B31;
+  
+  --text-primary: #F5F5F5;
+  --text-secondary: #A7AFB7;
+  --text-muted: #737C85;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-text-primary font-sans transition-colors duration-200;
+  }
+}
+
+/* Custom scrollbar for chat window */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Leaflet map height reset */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.5rem;
+  z-index: 0;
+}
