@@ -56,7 +56,11 @@ async def search_hotels_overpass(lat: float, lon: float, radius: int = 5000, req
     Searches for accommodation around lat/lon using Overpass API.
     """
     # Overpass QL to find tourism=hotel, hostel, motel, guest_house
-    overpass_url = "https://overpass-api.de/api/interpreter"
+    overpass_urls = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://lz4.overpass-api.de/api/interpreter"
+    ]
     
     query = f"""
     [out:json][timeout:25];
@@ -71,16 +75,28 @@ async def search_hotels_overpass(lat: float, lon: float, radius: int = 5000, req
     out center;
     """
 
-    try:
-        headers = {
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json"
-        }
-        async with httpx.AsyncClient() as client:
-            response = await client.post(overpass_url, data={"data": query}, headers=headers, timeout=30.0)
-            response.raise_for_status()
-            data = response.json()
+    data = None
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json"
+    }
+    
+    for url in overpass_urls:
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.post(url, data={"data": query}, headers=headers, timeout=15.0)
+                response.raise_for_status()
+                data = response.json()
+                break
+        except Exception as e:
+            print(f"Overpass API Error with {url}: {e}")
+            continue
             
+    if not data:
+        return []
+        
+    try:
+        if data:
             hotels = []
             for element in data.get("elements", []):
                 tags = element.get("tags", {})
