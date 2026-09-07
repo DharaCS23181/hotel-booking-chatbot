@@ -58,6 +58,9 @@ class HotelInfo(BaseModel):
     osm_type: str
     maps_url: str
     distance_meters: Optional[float] = None
+    user_rating: Optional[float] = None
+    price: str = "Price unavailable"
+    availability: str = "Live availability unavailable"
 
 class ChatResponse(BaseModel):
     reply: str

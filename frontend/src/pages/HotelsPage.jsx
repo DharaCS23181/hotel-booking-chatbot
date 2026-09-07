@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, Map as MapIcon, SlidersHorizontal, Loader2, MapPin } from 'lucide-react';
 import HotelCard from '../components/HotelCard';
+import { api } from '../services/api';
 
 export default function HotelsPage() {
   const location = useLocation();
@@ -26,20 +27,11 @@ export default function HotelsPage() {
     setSearchedLocation(query);
     
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${apiUrl}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: 'hotels_page_' + Math.random().toString(36).substring(7),
-          message: `Find hotels in ${query}`
-        })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setHotels(data.hotels || []);
-      }
+      const data = await api.sendMessage(
+        'hotels_page_' + Math.random().toString(36).substring(7),
+        `Find hotels in ${query}`
+      );
+      setHotels(data.hotels || []);
     } catch (error) {
       console.error('Error fetching hotels:', error);
     } finally {

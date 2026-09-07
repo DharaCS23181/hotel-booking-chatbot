@@ -1,4 +1,4 @@
-from models import SessionState
+from app.models import SessionState
 from typing import Dict
 
 # Simple in-memory storage for session context

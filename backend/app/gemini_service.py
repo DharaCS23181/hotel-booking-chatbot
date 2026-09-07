@@ -1,7 +1,7 @@
 import os
 from google import genai
 from pydantic import BaseModel
-from models import SessionState, GeminiExtractedEntities
+from app.models import SessionState, GeminiExtractedEntities
 from dotenv import load_dotenv
 
 load_dotenv()

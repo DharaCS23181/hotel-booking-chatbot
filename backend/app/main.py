@@ -1,24 +1,34 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from models import ChatRequest, ChatResponse
-from chatbot import handle_chat
+from app.models import ChatRequest, ChatResponse
+from app.chatbot import handle_chat
+
+import os
 
 app = FastAPI(title="Hotel Booking Chatbot API")
 
-# Configure CORS for local development
+frontend_url = os.getenv("FRONTEND_URL", "")
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+if frontend_url:
+    origins.append(frontend_url)
+
+# Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174"], # Vite default ports
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/api/health")
+@app.get("/api/v1/health")
 def health_check():
     return {"status": "ok"}
 
-@app.post("/api/chat", response_model=ChatResponse)
+@app.post("/api/v1/chat/message", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
     response = await handle_chat(request)
     return response

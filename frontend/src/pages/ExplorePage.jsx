@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, MapPin, Loader2 } from 'lucide-react';
 import HotelMap from '../components/HotelMap';
 import HotelCard from '../components/HotelCard';
+import { api } from '../services/api';
 
 export default function ExplorePage() {
   const navigate = useNavigate();
@@ -25,24 +26,16 @@ export default function ExplorePage() {
   const fetchMapData = async (query) => {
     setLoading(true);
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${apiUrl}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: 'explore_page_' + Math.random().toString(36).substring(7),
-          message: `Find hotels in ${query}`
-        })
-      });
+      const data = await api.sendMessage(
+        'explore_page_' + Math.random().toString(36).substring(7),
+        `Find hotels in ${query}`
+      );
 
-      if (response.ok) {
-        const data = await response.json();
-        setHotels(data.hotels || []);
-        if (data.search_location) {
-          setSearchLocationData(data.search_location);
-        } else if (data.hotels && data.hotels.length > 0) {
-          setSearchLocationData({ latitude: data.hotels[0].latitude, longitude: data.hotels[0].longitude });
-        }
+      setHotels(data.hotels || []);
+      if (data.search_location) {
+        setSearchLocationData(data.search_location);
+      } else if (data.hotels && data.hotels.length > 0) {
+        setSearchLocationData({ latitude: data.hotels[0].latitude, longitude: data.hotels[0].longitude });
       }
     } catch (error) {
       console.error('Error fetching map data:', error);

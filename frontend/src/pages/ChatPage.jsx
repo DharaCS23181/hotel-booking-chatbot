@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import ChatWindow from '../components/ChatWindow';
 import ChatInput from '../components/ChatInput';
 import SuggestionChips from '../components/SuggestionChips';
+import { api } from '../services/api';
 
 export default function ChatPage() {
   const location = useLocation();
@@ -36,21 +37,8 @@ export default function ChatPage() {
     setIsTyping(true);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${apiUrl}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: sessionId,
-          message: text
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('API response was not ok');
-      }
-
-      const data = await response.json();
+      const data = await api.sendMessage(sessionId, text);
+      
       
       const botMessage = {
         id: (Date.now() + 1).toString(),
